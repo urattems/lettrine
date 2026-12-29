@@ -1,0 +1,16 @@
+# environnement Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# fichiers générés (refabriqués par les scripts)
+sortie*/
+essai*/
+out/
+plateaux/
+IMPRESSION_FINALE/
+result.json
+
+# fichiers temporaires
+_a_supprimer/

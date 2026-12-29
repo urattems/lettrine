@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Lettrine — production</title>
+<style>
+  :root { --or:#C9A227; --encre:#1d1d1f; --gris:#6b6b70; --fond:#f6f4ef; --carte:#fff; --ligne:#e4e0d6;
+          --vert:#2f7d4f; --orange:#c27a12; --rouge:#b3372f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--fond); color:var(--encre); }
+  header { position:sticky; top:0; z-index:5; background:#fff; border-bottom:3px solid var(--or); padding:14px 28px 10px; }
+  h1 { margin:0; font-size:22px; font-weight:600; letter-spacing:.2px; }
+  h1 span { color:var(--or); }
+  .resume { display:flex; gap:28px; align-items:center; margin-top:10px; flex-wrap:wrap; font-size:14px; color:var(--gris); }
+  .resume b { color:var(--encre); font-size:16px; }
+  .barre { width:260px; height:10px; background:#eee; border-radius:6px; overflow:hidden; }
+  .barre i { display:block; height:100%; background:linear-gradient(90deg,var(--or),#e2c45a); }
+  .onglets { display:flex; gap:6px; margin-top:12px; }
+  .onglets button { border:1px solid var(--ligne); background:#faf9f6; padding:7px 16px; border-radius:20px; cursor:pointer;
+                    font-size:14px; color:var(--gris); }
+  .onglets button.actif { background:var(--encre); color:#fff; border-color:var(--encre); }
+  main { padding:8px 28px 60px; }
+  h2 { font-size:17px; margin:30px 0 4px; display:flex; align-items:center; gap:10px; }
+  h2 small { font-weight:400; color:var(--gris); font-size:13px; }
+  .consigne { color:var(--gris); font-size:13px; margin:0 0 10px; max-width:900px; }
+  .grille { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:16px; }
+  .carte { background:var(--carte); border:1px solid var(--ligne); border-radius:12px; overflow:hidden; display:flex;
+           flex-direction:column; }
+  .carte.imprime { border-color:#b9dcc6; }
+  .carte.encours { border-color:#ecc98a; box-shadow:0 0 0 2px #f6e2b8; }
+  .carte.refaire { border-color:#e6aaa4; }
+  .plan { background:#fff; cursor:zoom-in; border-bottom:1px solid var(--ligne); aspect-ratio:1; overflow:hidden; }
+  /* le plateau seul : dans le plan (1430 × 946 px), il occupe x 8,0–60,0 % et y 13,2–91,7 % */
+  .plan img { width:186%; margin-left:-13.2%; margin-top:-14.5%; display:block; }
+  .corps { padding:12px 14px 14px; display:flex; flex-direction:column; gap:9px; flex:1; }
+  .titre { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .titre b { font-size:15px; }
+  .chiffres { display:flex; gap:14px; font-size:14px; flex-wrap:wrap; }
+  .chiffres span { color:var(--gris); }
+  .chiffres b { color:var(--encre); }
+  .bobines { display:flex; gap:10px; flex-wrap:wrap; font-size:13px; }
+  .pastille { display:inline-block; width:13px; height:13px; border-radius:50%; border:1px solid #999;
+              vertical-align:-2px; margin-right:4px; }
+  details { font-size:13px; color:var(--gris); }
+  details summary { cursor:pointer; }
+  details p { margin:6px 0 0; line-height:1.45; color:var(--encre); }
+  .actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .bambu { background:#00ae42; color:#fff; border:0; border-radius:8px; padding:8px 14px; font-size:14px; cursor:pointer;
+           font-weight:600; }
+  .bambu:hover { filter:brightness(1.07); }
+  .etats { display:flex; border:1px solid var(--ligne); border-radius:8px; overflow:hidden; }
+  .etats button { border:0; background:#fff; padding:7px 9px; font-size:12.5px; cursor:pointer; color:var(--gris);
+                  border-right:1px solid var(--ligne); }
+  .etats button:last-child { border-right:0; }
+  .etats button.on[data-e="imprimé"] { background:var(--vert); color:#fff; }
+  .etats button.on[data-e="en cours"] { background:var(--orange); color:#fff; }
+  .etats button.on[data-e="à refaire"] { background:var(--rouge); color:#fff; }
+  .etats button.on[data-e="à imprimer"] { background:var(--encre); color:#fff; }
+  textarea { width:100%; min-height:52px; resize:vertical; border:1px solid var(--ligne); border-radius:8px; padding:7px 9px;
+             font:inherit; font-size:13.5px; background:#fcfbf8; }
+  textarea:focus { outline:2px solid #e8d48f; background:#fff; }
+  .note-etat { font-size:11.5px; color:var(--gris); height:12px; margin-top:-5px; }
+  .date { font-size:12.5px; color:var(--vert); }
+  .vide { color:var(--gris); padding:30px 0; font-size:15px; }
+  #zoom { position:fixed; inset:0; background:rgba(20,20,20,.82); display:none; align-items:center; justify-content:center;
+          z-index:20; flex-direction:column; gap:10px; }
+  #zoom img { max-width:94vw; max-height:86vh; background:#fff; border-radius:8px; }
+  #zoom div { color:#fff; font-size:14px; }
+  #zoom button { background:#fff; border:0; border-radius:6px; padding:6px 12px; cursor:pointer; margin:0 4px; }
+  #message { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--encre); color:#fff;
+             padding:10px 18px; border-radius:8px; font-size:14px; display:none; z-index:30; }
+  #message.erreur { background:var(--rouge); }
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Lettrine</span> — production</h1>
+  <div class="resume" id="resume"></div>
+  <div class="onglets">
+    <button data-o="afaire" class="actif">À imprimer</button>
+    <button data-o="faits">Déjà imprimés</button>
+    <button data-o="tout">Tout</button>
+  </div>
+</header>
+<main id="contenu"><p class="vide">Chargement…</p></main>
+<div id="zoom"><img alt=""><div><button id="z-plan">Plan</button><button id="z-vue">Vue Bambu</button>
+  <button id="z-fermer">Fermer (Échap)</button></div></div>
+<div id="message"></div>
+
+<script>
+let donnees = null, onglet = "afaire";
+const ETATS = ["à imprimer", "en cours", "imprimé", "à refaire"];
+const CLASSE = {"imprimé": "imprime", "en cours": "encours", "à refaire": "refaire", "à imprimer": ""};
+
+const duree = m => m == null ? "—" : (m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`);
+const echap = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function message(texte, erreur = false) {
+  const m = document.getElementById("message");
+  m.textContent = texte; m.className = erreur ? "erreur" : ""; m.style.display = "block";
+  clearTimeout(m._t); m._t = setTimeout(() => m.style.display = "none", erreur ? 6000 : 2200);
+}
+
+async function poster(url, corps) {
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corps)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erreur || "erreur");
+  return j;
+}
+
+async function charger() {
+  const r = await fetch("/api/plateaux");
+  donnees = await r.json();
+  afficher();
+}
+
+function tous() { return donnees.dossiers.flatMap(d => d.plateaux.map(p => ({...p, test: d.test}))); }
+
+function resume() {
+  const prod = tous().filter(p => !p.test);
+  const faits = prod.filter(p => p.etat === "imprimé");
+  const reste = prod.filter(p => p.etat !== "imprimé");
+  const minutes = reste.reduce((s, p) => s + (p.minutes || 0), 0);
+  const parCouleur = {};
+  reste.forEach(p => p.bobines.forEach(b => {
+    parCouleur[b.couleur] = parCouleur[b.couleur] || {nom: b.nom, g: 0}; parCouleur[b.couleur].g += b.grammes; }));
+  const tests = tous().filter(p => p.test);
+  const testsOk = tests.filter(p => p.etat === "imprimé").length;
+  const pct = prod.length ? Math.round(100 * faits.length / prod.length) : 0;
+  document.getElementById("resume").innerHTML = `
+    <div>Test final <b>${testsOk}/${tests.length}</b></div>
+    <div>Production <b>${faits.length}/${prod.length}</b> plateaux</div>
+    <div class="barre"><i style="width:${pct}%"></i></div>
+    <div>Reste <b>${duree(minutes)}</b> d'impression</div>
+    <div>Filament restant : ${Object.entries(parCouleur).sort((a, b) => b[1].g - a[1].g).map(([c, v]) =>
+      `<span class="pastille" style="background:${c}"></span>${echap(v.nom)} <b>${Math.round(v.g)} g</b>`).join(" &nbsp; ")}</div>`;
+}
+
+function carte(p, d) {
+  const bob = p.bobines.map(b => `<span><span class="pastille" style="background:${b.couleur}"></span>${echap(b.nom)} ${b.grammes} g</span>`).join("");
+  const n = d.plateaux.indexOf(p) + 1;
+  return `<div class="carte ${CLASSE[p.etat] || ""}" data-p="${echap(p.plateau)}" data-d="${echap(d.nom)}">
+    <div class="plan" data-plan="${echap(p.plan)}" data-vue="${echap(p.vue)}">${p.plan ? `<img loading="lazy" src="/fichiers/${encodeURI(p.plan)}" alt="">` : ""}</div>
+    <div class="corps">
+      <div class="titre"><b>${d.test ? echap(p.plateau.replace(/^test_(\w)_/, "Test $1 : ").replace(/_/g, " + ").replace("prenoms", "prénoms")) : `Plateau ${n} / ${d.plateaux.length}`}</b>
+        ${p.imprime_le ? `<span class="date">imprimé le ${echap(p.imprime_le)}</span>` : ""}</div>
+      <div class="chiffres"><span>Durée <b>${duree(p.minutes)}</b></span><span>Poids <b>${p.grammes ?? "—"} g</b></span>
+        <span><b>${p.pieces.length}</b> pièces</span>${p.tranche ? "" : "<span>(pas tranché)</span>"}</div>
+      <div class="bobines">${bob}</div>
+      <details><summary>Voir les pièces</summary><p>${p.pieces.map(echap).join(", ")}</p></details>
+      <div class="actions">
+        <button class="bambu" data-action="ouvrir">Ouvrir dans Bambu Studio</button>
+        <div class="etats">${ETATS.map(e => `<button data-e="${e}" class="${p.etat === e ? "on" : ""}">${e}</button>`).join("")}</div>
+      </div>
+      <textarea placeholder="Notes (ex. prénoms rangés dans la boîte 2)">${echap(p.remarques)}</textarea>
+      <div class="note-etat"></div>
+    </div></div>`;
+}
+
+function afficher() {
+  resume();
+  const garder = p => onglet === "tout" || (onglet === "faits" ? p.etat === "imprimé" : p.etat !== "imprimé");
+  let html = "";
+  for (const d of donnees.dossiers) {
+    const liste = d.plateaux.filter(garder);
+    if (!liste.length) continue;
+    const couleurs = [...new Map(d.plateaux.flatMap(p => p.bobines).map(b => [b.couleur, b.nom])).entries()];
+    html += `<h2>${echap(d.titre)} <small>${couleurs.map(([c, nm]) => `<span class="pastille" style="background:${c}"></span>${echap(nm)}`).join(" ")}
+      · ${d.plateaux.length} plateau${d.plateaux.length > 1 ? "x" : ""}</small></h2>`;
+    if (d.test) html += `<p class="consigne">À imprimer en premier, avec les bobines définitives : la plaquette doit entrer dans sa poche, chaque prénom dans sa lettre sans forcer. Si ça force ou flotte, on corrige avant la production.</p>`;
+    html += `<div class="grille">${liste.map(p => carte(p, d)).join("")}</div>`;
+  }
+  document.getElementById("contenu").innerHTML = html ||
+    `<p class="vide">${onglet === "faits" ? "Aucun plateau imprimé pour l'instant." : "Tout est imprimé ! 🎉"}</p>`;
+}
+
+function trouver(el) {
+  const c = el.closest(".carte");
+  if (!c) return null;
+  const d = donnees.dossiers.find(x => x.nom === c.dataset.d);
+  return {c, d, p: d.plateaux.find(x => x.plateau === c.dataset.p)};
+}
+
+document.addEventListener("click", async ev => {
+  const o = ev.target.closest(".onglets button");
+  if (o) {
+    document.querySelectorAll(".onglets button").forEach(b => b.classList.toggle("actif", b === o));
+    onglet = o.dataset.o; afficher(); return;
+  }
+  const plan = ev.target.closest(".plan");
+  if (plan && plan.dataset.plan) { zoomer(plan.dataset.plan, plan.dataset.vue); return; }
+  const t = trouver(ev.target);
+  if (!t) return;
+  if (ev.target.dataset.action === "ouvrir") {
+    try { await poster("/api/ouvrir", {dossier: t.d.nom, plateau: t.p.plateau}); message("Ouverture dans Bambu Studio…"); }
+    catch (e) { message(e.message, true); }
+  } else if (ev.target.dataset.e) {
+    const etat = ev.target.dataset.e;
+    try {
+      await poster("/api/etat", {plateau: t.p.plateau, etat});
+      message(`${t.p.plateau} : ${etat}`);
+      await charger();
+    } catch (e) { message(e.message, true); }
+  }
+});
+
+let attente = null;
+async function sauverNote(zone) {
+  const t = trouver(zone);
+  if (!t || zone.value === t.p.remarques) return;
+  const etat = zone.parentElement.querySelector(".note-etat");
+  try {
+    await poster("/api/etat", {plateau: t.p.plateau, remarques: zone.value});
+    t.p.remarques = zone.value; etat.textContent = "note enregistrée";
+    setTimeout(() => etat.textContent = "", 1800);
+  } catch (e) { message(e.message, true); }
+}
+document.addEventListener("input", ev => {
+  if (ev.target.tagName !== "TEXTAREA") return;
+  clearTimeout(attente); const z = ev.target; attente = setTimeout(() => sauverNote(z), 900);
+});
+document.addEventListener("focusout", ev => { if (ev.target.tagName === "TEXTAREA") sauverNote(ev.target); });
+
+const zoom = document.getElementById("zoom");
+let zoomImages = {};
+function zoomer(plan, vue) {
+  zoomImages = {plan, vue};
+  zoom.querySelector("img").src = "/fichiers/" + encodeURI(plan);
+  document.getElementById("z-vue").style.display = vue ? "" : "none";
+  zoom.style.display = "flex";
+}
+document.getElementById("z-plan").onclick = e => { e.stopPropagation(); zoom.querySelector("img").src = "/fichiers/" + encodeURI(zoomImages.plan); };
+document.getElementById("z-vue").onclick = e => { e.stopPropagation(); zoom.querySelector("img").src = "/fichiers/" + encodeURI(zoomImages.vue); };
+zoom.onclick = () => zoom.style.display = "none";
+document.addEventListener("keydown", e => { if (e.key === "Escape") zoom.style.display = "none"; });
+
+setInterval(() => fetch("/api/signe").catch(() => {}), 20000);
+window.addEventListener("focus", () => { if (!document.querySelector("textarea:focus")) charger(); });
+charger();
+</script>
+</body>
+</html>

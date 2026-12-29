@@ -1,0 +1,153 @@
+# =============================================================================
+#  RÉGLAGES DE LETTRINE — générateur de marque-places 3D
+#  Toutes les dimensions sont en millimètres.
+#  Une ligne absente ou commentée (#) reprend la valeur par défaut du script.
+# =============================================================================
+
+[lettre]                              # la grosse initiale
+police_lettre = "Poppins-Bold.ttf"    # autre choix plus classique : "Lora[wght].ttf" avec graisse_lettre = 700
+graisse_lettre = 0                    # seulement pour les polices variables (fichiers [wght]) ; 0 = sans objet
+hauteur_lettre = 65.0                 # hauteur d'une capitale
+largeur_lettre_max = 0.0              # 0 = pas plus large que le socle (J-C est réduit pour tenir) ; > 0 = valeur en mm ; < 0 = pas de limite
+epaisseur_lettre = 5.0
+ratio_poche = 0.30                    # poche du prénom = 30 % de l'épaisseur (il reste 70 % plein)
+initiale_sans_accent = true           # « Éloïse » -> E
+initiales_espace = "premiere"         # « Ana Sofia » -> "premiere" = A, "toutes" = A-S
+initiales_tiret = "toutes"            # « Maud-Ange » -> "toutes" = M-A, "premiere" = M (lettre pleine taille)
+tiret_initiales = true                # dessiner le tiret de « J-C »
+tiret_largeur_ratio = 0.14            # écart entre J et C, en proportion de la hauteur de lettre
+tiret_epaisseur_ratio = 0.11
+tiret_position = 0.42                 # hauteur du tiret (0 = bas de la lettre, 1 = haut)
+recouvrement_initiales = 2.0          # de combien le tiret mord sur chaque lettre
+descente_max_ratio = 0.015            # une queue qui descend plus bas que 1,5 % de la lettre (le Q) plonge dans la plinthe
+
+[plinthe_et_tenon]                    # sous la lettre : une barre d'appui, puis le tenon qui entre dans le socle
+plinthe_hauteur = 3.0                 # 0 = pas de plinthe (déconseillé pour A, J, P, V...)
+plinthe_enfoncement = 1.5             # la lettre s'enfonce d'autant dans la plinthe (bas arrondi des C, G, J, O)
+plinthe_mode = "si_besoin"            # "si_besoin" = pas de barre quand la lettre touche le tenon (M, V, O...), barre sous A, H, N... ; "lettre" = barre sous toutes les lettres ; "pleine" = toute la largeur
+plinthe_largeur_min = 30.0            # mode "pleine" seulement
+plinthe_contact_min = 10.0            # mode "si_besoin" (pas de barre sous M, V, O... ; barre seulement sous A, H, N...) : appui minimal sur le tenon, en mm
+plinthe_sabot = 0.0                   # mode "si_besoin" : petit sabot large comme le tenon sous la pointe du M (cache la mortaise), hauteur en mm ; 0 = aucun
+plinthe_jambe = "FP"                  # mode "si_besoin" : lettres posées sur leur jambe verticale, le tenon sous la jambe (sans barre)
+tenon_largeur = 16.0
+tenon_longueur = 12.0
+tenon_epaule = true                   # tenon renforcé : sous une lettre ronde (O, C, S, D, G) la matière monte du tenon jusqu'à la lettre sur toute sa largeur, comme « Appuyer » dans Fusion : plus de fente en V aux coins
+tenon_biseau = 1.0                    # coins coupés au bout du tenon
+
+[prenom]
+police_prenom = "Pacifico-Regular.ttf"   # autres : "LeckerliOne-Regular.ttf", "DancingScript[wght].ttf" (graisse 700), "Cookie-Regular.ttf"
+graisse_prenom = 0
+prenom_casse = "majuscule_initiale"   # "majuscule_initiale" (BASILE, capucine -> Basile, Capucine), "tel_quel" (comme dans la liste) ou "minuscule"
+prenom_taille_ratio = 0.42            # taille du prénom par rapport à la lettre
+prenom_debord_max = 16.6              # débord max du prénom de chaque côté du socle (ou de la lettre si elle est plus large) ; 0 = pas de limite
+prenom_largeur_max = 130.0            # un prénom plus large est réduit automatiquement
+prenom_epaisseur = 3.0                # 1,5 mm dans la poche + 1,5 mm en relief
+prenom_position_y = 0.45              # hauteur du prénom sur la lettre (0 = bas, 1 = haut)
+prenom_decalage_x = 0.0
+prenom_col_min = 1.2                  # largeur minimale d'une liaison entre deux lettres du prénom
+prenom_epaissir_max = 0.5             # épaississement automatique maximal pour atteindre ce minimum
+recouvrement_min = 60.0               # en dessous (mm²), le rapport conseille de coller
+
+[ilots]                               # points des i, accents, tirets, capitales détachées
+ilot_mode = "deplacer"                # "deplacer" = l'îlot glisse jusqu'au contact ; "pont" = une petite barre le relie
+ilot_recouvrement = 0.8
+ilot_tout_droit = true                # point ou accent au-dessus d'une lettre : descend tout droit dessus (Héloïse, Ismaël...) ; false = vers la lettre la plus proche
+ilot_tout_droit_aire_max = 60.0       # mm² : un îlot plus gros est une majuscule détachée (T de Timothée), pas un point ou un accent
+pont_largeur = 1.6
+
+[emboitement]
+# Jeux calibrés sur une Bambu Lab A1 (buse 0,4, PLA) : 0,20 flotte, 0,10 s'emboîte parfaitement.
+# Valables seulement avec le filament et le profil de la calibration : refaites la calibration avec VOS bobines.
+jeu_poche = 0.12                      # prénom dans sa poche (un peu plus que 0,10 : un long prénom courbé serre plus que « Oui »)
+jeu_mortaise = 0.12                   # tenon dans la mortaise du socle (0,10 tient sans colle ; 0,12 = un poil de marge, validé)
+jeu_trous = 0.05                      # EN PLUS dans les boucles du prénom (e, a, o), qui sortent plus petites à l'impression
+jeu_ilots = 0.05                      # EN PLUS autour des points des i et des accents
+pied_elephant = 0.2                   # retrait des deux premières couches du prénom, pour qu'il entre dans la poche
+pied_elephant_hauteur = 0.4
+
+[socle]                               # le même pour tous les invités
+socle_largeur = 70.0
+socle_profondeur = 35.0
+socle_hauteur_arriere = 20.0
+socle_hauteur_avant = 5.0          
+socle_plat = 12.0                     # profondeur du plat du dessus (là où est la mortaise)
+socle_arrondi = 1.0                   # (socle arrondi, validé à l'impression) rayon d'arrondi de toutes les arêtes sauf le dessous (0 = non) ; le congé avant garde son rayon s'il est plus grand
+socle_chanfrein_dessous = 1.0         # chanfrein à 45° du pourtour du dessous, à la place d'un arrondi qui décollerait (0 = arêtes vives ; ≤ socle_arrondi)
+socle_conge = 2.0                     # rayon de l'arrondi entre la face avant et la pente, sous la date (0 = arête vive)
+# --- texte du socle (gravé, ou en relief sur la plaquette) : À PERSONNALISER ---
+socle_ligne1 = "Camille & Antoine"    # le texte du socle (exemple) ; "Camille\n& Antoine" = deux lignes
+police_ligne1 = "Parisienne-Regular.ttf"   # comparer les polices : python bambu.py essai-polices
+graisse_ligne1 = 0
+lettres_autre_police_ligne1 = "J"     # le J de Parisienne ressemble à un G : les J sont pris dans autre_police_ligne1 ("" = aucune)
+autre_police_ligne1 = "RougeScript-Regular.ttf"
+epaississement_ligne1 = 0.17          # Parisienne + J Rouge Script : trait ≥ 0,45 mm même sur le socle arrondi (0,15 -> 0,44)
+socle_hauteur_ligne1 = 7.7            # hauteur d'un H de Parisienne (un texte trop large est réduit pour tenir)
+socle_ligne2 = "14 ♥ 06 ♥ 2025"       # la date (exemple) ; "" = pas de 2e ligne ; chaque ♥ devient un cœur plein dessiné par le code
+police_ligne2 = "Playball-Regular.ttf"   # chiffres calligraphiques
+graisse_ligne2 = 0
+epaississement_ligne2 = 0.12          # Playball : juste assez pour un trait d'au moins 0,45 mm (0,10 -> 0,43)
+socle_hauteur_ligne2 = 5.0
+coeur_hauteur = 4.0
+coeur_espace = 1.6                    # blanc de chaque côté d'un cœur
+socle_interligne = 3.5                # blanc réel entre les lignes (boucles et jambages compris)
+socle_marge = 2.0                     # blanc minimal à gauche et à droite
+socle_marge_pente = 1.5               # blanc minimal en haut et en bas de la pente
+gravure_profondeur = 0.9
+gravure_trait_min = 0.45              # alerte si le trait gravé le plus fin est plus fin (buse 0,4)
+
+# --- plaquette en relief encastrée dans la pente ---
+socle_decor = "plaquette"             # "plaquette" = poche dans la pente ; "gravure" = texte gravé dans le socle
+plaquette_modele = 7                  # 7 = coins de tableau + filet ; autres : 2, 3, 4, 5 (MODELES_PLAQUETTE)
+plaquette_largeur = 64.0
+plaquette_hauteur = 23.0              # le long de la pente (pente utile 26,4 mm)
+plaquette_fond = 1.6                  # blanc ; = profondeur de la poche, plaquette au ras du socle
+plaquette_relief = 0.6                # texte et filet au-dessus du blanc
+jeu_plaquette = 0.12                  # validé à l'impression : rentre bien
+police_etiquettes = "Montserrat[wght].ttf"   # chiffres gravés sur les pièces de calibration et d'essai
+graisse_etiquettes = 700
+mortaise_surprofondeur = 0.3
+mortaise_chanfrein = 0.6
+
+[calibration]
+calibration_jeux = [0.10, 0.15, 0.20, 0.25, 0.30]
+calibration_mot = "Oui"
+
+[qualite]
+pas_courbe = 0.2                      # finesse des courbes (plus petit = fichiers plus lourds)
+
+[bambu]                               # pour bambu.py : plateaux préparés par la ligne de commande de Bambu Studio
+bambu_exe = ""                        # vide = cherché aux emplacements habituels (C:\Program Files\Bambu Studio\...)
+bambu_imprimante = "Bambu Lab A1 0.4 nozzle"
+bambu_process = "0.20mm Standard @BBL A1"
+bambu_filament = "Generic PLA @BBL A1"   # nom exact d'un profil de Bambu Studio (système ou le vôtre)
+bambu_plaque = "Textured PEI Plate"   # autres : "High Temp Plate", "Cool Plate", "Engineering Plate"
+
+[production]                          # pour production.py : les plateaux définitifs (dossier IMPRESSION_FINALE)
+production_dossier = "IMPRESSION_FINALE"
+production_liste = "prenoms_exemple.csv"   # CSV ou JSON ; colonnes prenom, categorie (homme, femme, garçon, fille)
+production_espace = 3.0               # mm entre deux pièces (Bambu Studio en laisse 2 quand il range)
+production_marge = 2.5                # mm entre les pièces et le bord du plateau (comme Bambu Studio)
+production_remplissage = 8            # % de remplissage des socles, lettres et prénoms (objets décoratifs ; profil 15 %). Plaquettes : profil inchangé
+production_espace_identiques = 1.0    # socles et plaquettes, toutes pareilles : 24 socles par plateau
+production_grille = 0.5               # finesse du rangement en mm (plus petit = plus serré mais plus lent)
+production_rotations = [0, 90, 180, 270]
+production_essais = 32                # ordres de rangement essayés (en parallèle, un par cœur) ; on garde le meilleur
+production_rab_max = 4                # socles et plaquettes en plus, seulement s'ils tiennent sans ajouter de plateau
+# zones laissées vides [x0, y0, x1, y1] en mm. Coin arrière droit (détection d'enroulement, x > 226, y > 224) :
+# [] = utilisable, comme le fait « Arranger » de Bambu Studio (la détection a lieu avant l'impression).
+# Sur les plateaux à plusieurs couleurs seulement : la tour de purge (Bambu la met en x 15, y 220, 35 mm de large)
+production_zone_libre = []
+production_zone_tour = [5.0, 190.0, 66.0, 256.0]
+production_rangeur_lettres = "sparrow"   # majuscules rangées par sparrow ; toujours une famille par couleur (lettre_femmes, lettre_hommes) ; "grille" = rangement de base
+production_espace_lettres = 1.0       # mm entre deux majuscules (1 mm partout)
+production_rangeur_prenoms = "sparrow"   # "sparrow" = nesting au plus serré, rotation libre (module spyrrow) ; "grille" = rangement de base
+production_espace_prenoms = 1.0       # mm entre deux prénoms (comme les socles)
+production_sparrow_secondes = 120     # temps de calcul de sparrow (bande entière ; la moitié pour chaque plateau)
+production_tour_taille = 43.0         # place carrée gardée pour la tour de purge, placée par sparrow (35 mm + bordure)
+production_prenoms = "lisere"         # "lisere" = blanc + liseré doré (AMS, 2 bobines) ; "uni" = une seule couleur (couleurs.prenom, ex. doré) ; "groupes" = ancienne version rose / vert
+lisere_largeur = 0.8                  # liseré posé sur le prénom, bord aligné sur le bord (testé : net et bien aligné)
+lisere_relief = 0.6                   # z 3,0 -> 3,6 (cotes du filet des plaquettes)
+# groupes : homme + garçon = "hommes", femme + fille = "femmes", sans catégorie = tout le monde (couleurs.lettre). Majuscules : une couleur par groupe.
+# prenom / lisere : prénoms tous pareils (production_prenoms = "lisere" ou "uni"). Couleur = "nom #RRGGBB" (affichage et plans seulement :
+# c'est la bobine chargée qui décide)
+couleurs = { lettre = "doré #C9A227", socle = "blanc #FFFFFF", plaquette_fond = "blanc #FFFFFF", plaquette_texte = "noir #111111", plaquette_cadre = "doré #C9A227", lettre_hommes = "vert sauge #9CAF88", prenom_hommes = "vert sauge #9CAF88", lettre_femmes = "rose pâle #F2B8C6", prenom_femmes = "rose pâle #F2B8C6", prenom = "blanc #FFFFFF", lisere = "doré #C9A227" }

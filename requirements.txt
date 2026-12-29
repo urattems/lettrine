@@ -1,0 +1,8 @@
+numpy
+shapely>=2.0
+manifold3d>=3.0,<4    # la 4.0 (déc. 2026) a retiré FillRule, utilisé par marque_places.py
+uharfbuzz
+matplotlib          # aperçus
+pillow              # plans des plateaux, icône du tableau de bord
+spyrrow>=0.10       # rangement serré des plateaux de production (sparrow, nesting)
+openpyxl            # listes d'invités au format Excel (.xlsx)

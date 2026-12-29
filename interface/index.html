@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Lettrine</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/style.css">
+<!-- three.js est rangé dans interface/vendor/three (licence MIT) : aucun accès à internet -->
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.min.js", "three/addons/": "/vendor/three/" } }
+</script>
+</head>
+<body>
+<header class="barre">
+  <div class="marque">
+    <span class="logo">L</span>
+    <div><strong data-t="titre"></strong><small data-t="sous_titre"></small></div>
+  </div>
+  <div class="liste-nom" id="nom-liste"></div>
+  <div class="actions">
+    <button id="b-ouvrir-liste" class="bouton" data-t="ouvrir_liste"></button>
+    <button id="b-enregistrer" class="bouton"><span data-t="enregistrer_reglages"></span><i id="modifie" class="point-modifie" hidden></i></button>
+    <button id="b-generer" class="bouton principal" data-t="tout_generer"></button>
+    <select id="langue" class="langue" aria-label="Langue / Language">
+      <option value="fr">FR</option><option value="en">EN</option>
+    </select>
+  </div>
+</header>
+
+<main class="corps">
+  <!-- ======================= à gauche : la liste ======================= -->
+  <section class="colonne gauche">
+    <label class="depot" id="depot">
+      <input type="file" id="f-liste" accept=".csv,.txt,.json,.tsv,.xlsx,.xlsm" hidden>
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 17v3h14v-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <strong data-t="depot_titre"></strong>
+      <span data-t="depot_detail"></span>
+    </label>
+    <form class="ajout" id="form-ajout">
+      <input id="i-prenom" type="text" autocomplete="off" data-t-placeholder="ajouter_prenom">
+      <select id="i-categorie" aria-label="catégorie">
+        <option value="" data-t="cat_tous"></option>
+        <option value="femme" data-t="cat_femme"></option>
+        <option value="homme" data-t="cat_homme"></option>
+      </select>
+      <button class="bouton petit" data-t="ajouter"></button>
+    </form>
+    <div class="analyse" id="analyse"></div>
+    <ul class="liste" id="liste"></ul>
+    <div class="liste-vide" id="liste-vide">
+      <p data-t="liste_vide"></p>
+      <button class="lien" id="b-exemple" data-t="essayer_exemple"></button>
+    </div>
+    <div class="pied-liste">
+      <button class="lien" id="b-csv" data-t="enregistrer_liste"></button>
+      <button class="lien" id="b-meme-couleur" data-t="meme_couleur" hidden></button>
+      <button class="lien discret" id="b-vider" data-t="vider_liste"></button>
+    </div>
+  </section>
+
+  <!-- ======================= au centre : l'aperçu ======================= -->
+  <section class="colonne centre">
+    <nav class="onglets" id="onglets">
+      <button data-vue="assemble" class="actif" data-t="vue_assemble"></button>
+      <button data-vue="plat" data-t="vue_plat"></button>
+      <button data-vue="liste" data-t="vue_liste"></button>
+      <button data-vue="plateau" id="onglet-plateau" data-t="vue_plateau" hidden></button>
+      <span class="espace"></span>
+      <button class="lien" id="b-recentrer" data-t="recentrer"></button>
+    </nav>
+    <div class="scene" id="scene">
+      <div class="calcul" id="calcul" hidden><span class="rond"></span><span data-t="calcul"></span></div>
+      <div class="scene-vide" id="scene-vide" data-t="apercu_vide"></div>
+      <div class="bandeau-erreur" id="bandeau-erreur" hidden></div>
+      <div class="aide-souris" data-t="souris"></div>
+      <div class="plans" id="plans" hidden></div>
+      <div class="toute-liste" id="toute-liste" hidden></div>
+    </div>
+    <div class="details" id="details"></div>
+  </section>
+
+  <!-- ======================= à droite : les réglages ======================= -->
+  <section class="colonne droite">
+    <div class="tete-reglages">
+      <h2 data-t="reglages"></h2>
+      <input type="search" id="chercher" data-t-placeholder="chercher">
+    </div>
+    <div class="reglages" id="reglages"></div>
+    <div class="pied-reglages">
+      <div class="fichier" id="fichier-reglages"></div>
+      <div class="ligne-boutons">
+        <label class="bouton petit"><input type="file" id="f-reglages" accept=".toml" hidden><span data-t="ouvrir_reglages"></span></label>
+        <button class="bouton petit" id="b-enregistrer-sous" data-t="enregistrer_sous"></button>
+      </div>
+      <button class="lien discret" id="b-origine" data-t="revenir_origine"></button>
+    </div>
+  </section>
+</main>
+
+<!-- la fenêtre « Tout générer » -->
+<dialog id="d-generer" class="dialogue">
+  <h2 data-t="gen_titre"></h2>
+  <p id="gen-resume"></p>
+  <label class="champ-dossier"><span data-t="gen_dossier"></span>
+    <span class="ligne"><input type="text" id="gen-dossier"><button class="bouton petit" id="gen-choisir" data-t="gen_choisir"></button></span>
+  </label>
+  <p class="note attention" id="gen-dossier-plein" hidden></p>
+  <label class="case" id="gen-bambu-ligne"><input type="checkbox" id="gen-bambu"><span data-t="gen_bambu"></span></label>
+  <p class="note" id="gen-sans-bambu" data-t="gen_sans_bambu" hidden></p>
+  <p class="note" id="gen-avertissement" hidden></p>
+  <div class="progression" id="gen-progression" hidden><div class="barre-prog"><i id="gen-barre"></i></div><p id="gen-etat"></p></div>
+  <p class="note" data-t="gen_conseil"></p>
+  <div class="ligne-boutons fin">
+    <button class="bouton" id="gen-fermer" data-t="gen_annuler"></button>
+    <button class="bouton" id="gen-ouvrir" data-t="gen_ouvrir" hidden></button>
+    <button class="bouton principal" id="gen-notice" data-t="gen_ouvrir_notice" hidden></button>
+    <button class="bouton danger" id="gen-arreter" data-t="gen_arreter" hidden></button>
+    <button class="bouton principal" id="gen-lancer" data-t="gen_lancer"></button>
+  </div>
+</dialog>
+
+<div class="voile-depot" id="voile-depot" hidden><span data-t="glisser_ici"></span></div>
+<div class="toasts" id="toasts"></div>
+<input type="file" id="f-police" accept=".ttf,.otf" hidden>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
