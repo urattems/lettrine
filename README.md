@@ -128,7 +128,8 @@ programme s'arrête tout seul après la fermeture de la fenêtre.
 
 ## Installation pour débutant (Windows)
 
-1. **Récupérer Lettrine** : sur la page GitHub, bouton vert « Code » puis « Download ZIP ».
+1. **Récupérer Lettrine** : télécharger `Lettrine-….zip` sur la page
+   [Releases](https://github.com/urattems/lettrine/releases/latest) (ou bouton vert « Code » > « Download ZIP »).
 2. **Extraire le ZIP** (indispensable) : clic droit sur le fichier `.zip` téléchargé > **« Extraire tout… »** >
    « Extraire » (par exemple dans *Documents*). Ne lancez pas le `.bat` depuis l'intérieur du ZIP : Windows n'en
    sort qu'un morceau, et le `.bat` vous le dira (« extrais d'abord le dossier »).
@@ -393,7 +394,7 @@ internet access, and it stops by itself after the window is closed. Nothing is e
 
 ### Beginner installation (Windows)
 
-1. On GitHub: green “Code” button > “Download ZIP”, then **right-click the `.zip` > “Extract All…”** (running the
+1. Download `Lettrine-….zip` from [Releases](https://github.com/urattems/lettrine/releases/latest), then **right-click the `.zip` > “Extract All…”** (running the
    `.bat` from inside the ZIP does not work, and the `.bat` says so).
 2. Double-click `Lancer Lettrine.bat` in the extracted folder. If Windows shows “Windows protected your PC”
    (SmartScreen), click **“More info”** then **“Run anyway”**. The first time it looks for **Python 3.11 or newer**
