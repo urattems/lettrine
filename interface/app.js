@@ -106,6 +106,8 @@ const GROUPES = [
   { id: "lettre", champs: [
     { cle: "police_lettre", genre: "police" },
     { cle: "hauteur_lettre", ...mm(40, 100, 1) },
+    { cle: "lettre_tient_sur_socle", genre: "case" },
+    { cle: "lettre_queue_entiere", genre: "case" },
     { cle: "epaisseur_lettre", ...mm(3, 10, 0.5) },
     { cle: "ratio_poche", ...pc(0.1, 0.6, 0.05) },
     { cle: "initiales_espace", genre: "choix", options: ["premiere", "toutes"] },

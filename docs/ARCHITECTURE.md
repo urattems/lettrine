@@ -18,7 +18,7 @@ d'ensemble, les raisons des choix et les pièges déjà rencontrés.
 | `sparrow_en_direct.py` | Facultatif : regarder sparrow ranger les prénoms en direct | ~150 lignes |
 | `notice.py` | Après « Tout générer » : range les pièces par dossier, écrit les .3mf multi-pièces et le mode d'emploi `A_LIRE_EN_PREMIER.html` (FR / EN) | ~500 lignes |
 | `lettrine_app.py` + `interface/` | L'interface (voir la dernière section) | ~1 150 + ~1 000 lignes |
-| `tests.py` | 69 tests, lançables sans pytest (`python tests.py`) ou avec | ~1 300 lignes |
+| `tests.py` | 70 tests, lançables sans pytest (`python tests.py`) ou avec | ~1 300 lignes |
 | `config.toml` | Tous les réglages, commentés | ~140 lignes |
 | `prenoms_exemple.csv` / `.json` | 60 prénoms d'exemple (30 hommes, 30 femmes) choisis pour leurs difficultés | — |
 | `fonts/` | 18 polices libres (OFL) et leurs licences (`fonts/licences/`) | — |

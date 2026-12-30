@@ -279,6 +279,8 @@ dans le code). Une ligne absente reprend la valeur par défaut. Les plus utiles 
 | `police_prenom` / `police_lettre` | Pacifico / Poppins Bold | Polices du prénom et de l'initiale (fichiers de `fonts/`) |
 | `police_ligne1` / `police_ligne2` | Parisienne / Playball | Polices du texte du socle |
 | `hauteur_lettre` | `65` | Hauteur de l'initiale, en mm |
+| `lettre_tient_sur_socle` | `true` | Réduit l'initiale si elle est plus large que le socle ; `false` : elle garde sa taille |
+| `lettre_queue_entiere` | `true` | Remonte les lettres à boucle (G, J, Y manuscrits) pour qu'elles ne soient pas coupées par le socle |
 | `jeu_poche` | `0.12` | Jeu autour du prénom dans sa poche |
 | `jeu_mortaise` | `0.12` | Jeu autour du tenon dans le socle |
 | `jeu_plaquette` | `0.12` | Jeu autour de la plaquette dans la pente |

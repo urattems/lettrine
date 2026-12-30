@@ -396,7 +396,7 @@ def vignettes_plaquettes() -> dict:
 # réglages qui ne changent rien au socle ni à la plaquette : on ne les refait pas quand ceux-là bougent
 _SANS_EFFET_SUR_SOCLE = ("prenom_", "ilot", "pont_", "production_", "bambu_", "calibration_", "couleurs", "lisere_",
                          "recouvrement_", "tiret_", "plinthe_", "initiale", "police_lettre", "police_prenom",
-                         "graisse_lettre", "graisse_prenom", "hauteur_lettre", "ratio_poche", "largeur_lettre_max",
+                         "graisse_lettre", "graisse_prenom", "hauteur_lettre", "ratio_poche", "largeur_lettre_max", "lettre_",
                          "descente_max_ratio", "jeu_poche", "jeu_trous", "jeu_ilots", "pied_elephant")
 _CACHE: OrderedDict = OrderedDict()
 _VERROU_CACHE = threading.Lock()
@@ -567,6 +567,8 @@ def alertes_humaines(prenom: str, p: mp.Piece, cfg: mp.Config) -> list:
             actions.append(dict(reglage="initiales_tiret", valeur="premiere"))
         elif " " in prenom.strip() and cfg.initiales_espace == "toutes":
             actions.append(dict(reglage="initiales_espace", valeur="premiere"))
+        if cfg.lettre_tient_sur_socle:
+            actions.append(dict(reglage="lettre_tient_sur_socle", valeur=False))
         res.append(dict(texte=f"ce marque-place sera nettement plus petit que les autres : initiales de {h * red:.0f} mm "
                               f"de haut au lieu de {h:.0f} (« {p.initiales} » est trop large pour le socle)",
                         actions=actions))

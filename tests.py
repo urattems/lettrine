@@ -1169,7 +1169,8 @@ def test_alertes_pour_humains():
     p = mp.construire("Maud-Ange", CFG)
     al = la.alertes_humaines("Maud-Ange", p, CFG)
     petit = [x for x in al if isinstance(x, dict) and "plus petit" in x["texte"]]
-    assert petit and petit[0]["actions"] == [dict(reglage="initiales_tiret", valeur="premiere")]
+    assert petit and petit[0]["actions"] == [dict(reglage="initiales_tiret", valeur="premiere"),
+                                                dict(reglage="lettre_tient_sur_socle", valeur=False)]
     assert mp.initiales("Maud-Ange", replace(CFG, initiales_tiret="premiere")) == "M"
     deux = [x for x in la.alertes_humaines("Paul Martin", mp.construire("Paul Martin", CFG), CFG)
             if isinstance(x, dict) and x["texte"].startswith("2 mots")]
@@ -1327,6 +1328,25 @@ def test_prenom_ne_touche_jamais_le_socle():
             p = mp.construire(prenom, cfg)
             assert p.nom.bounds[1] >= 0.29, (mode, prenom)
             assert mp.controler(p, cfg, socle) == [], (mode, prenom)
+
+
+def test_lettre_entiere():
+    """Case décochée : l'initiale large garde sa taille. Boucle d'un J manuscrit : posée sur le socle, pas coupée."""
+    large = replace(CFG, police_lettre="Parisienne-Regular.ttf")
+    assert mp.construire("Yseult", large).infos["reduction_lettre"] < 0.9
+    libre = replace(large, lettre_tient_sur_socle=False)
+    p = mp.construire("Yseult", libre)
+    assert p.infos["reduction_lettre"] == 1.0
+    assert mp.controler(p, libre, mp.solide_socle(libre)[0]) == []
+    for prenom in ("Joachim", "Gaspard", "Yseult"):
+        cfg = replace(CFG, police_lettre="LeckerliOne-Regular.ttf")
+        entiere, coupee = (mp.construire(prenom, replace(cfg, lettre_queue_entiere=v)) for v in (True, False))
+        assert entiere.lettre_seule.bounds[3] > coupee.lettre_seule.bounds[3] + 0.2 * cfg.hauteur_lettre, prenom
+        assert mp.controler(entiere, cfg, mp.solide_socle(cfg)[0]) == [], prenom
+    # la police par défaut ne change pas, même le Q (sa petite queue plonge toujours)
+    for prenom in ("Quentin", "Joachim", "Gaspard"):
+        a, b = (mp.construire(prenom, replace(CFG, lettre_queue_entiere=v)) for v in (True, False))
+        assert a.lettre.equals(b.lettre), prenom
 
 
 if __name__ == "__main__":

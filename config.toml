@@ -9,6 +9,8 @@ police_lettre = "Poppins-Bold.ttf"    # autre choix plus classique : "Lora[wght]
 graisse_lettre = 0                    # seulement pour les polices variables (fichiers [wght]) ; 0 = sans objet
 hauteur_lettre = 65.0                 # hauteur d'une capitale
 largeur_lettre_max = 0.0              # 0 = pas plus large que le socle (J-C est réduit pour tenir) ; > 0 = valeur en mm ; < 0 = pas de limite
+lettre_tient_sur_socle = true         # false = l'initiale garde sa pleine taille même si elle dépasse du socle
+lettre_queue_entiere = true           # G, J, Y manuscrits : lettre remontée pour voir la boucle en entier ; false = coupée par le socle
 epaisseur_lettre = 5.0
 ratio_poche = 0.30                    # poche du prénom = 30 % de l'épaisseur (il reste 70 % plein)
 initiale_sans_accent = true           # « Éloïse » -> E
@@ -19,7 +21,7 @@ tiret_largeur_ratio = 0.14            # écart entre J et C, en proportion de la
 tiret_epaisseur_ratio = 0.11
 tiret_position = 0.42                 # hauteur du tiret (0 = bas de la lettre, 1 = haut)
 recouvrement_initiales = 2.0          # de combien le tiret mord sur chaque lettre
-descente_max_ratio = 0.015            # une queue qui descend plus bas que 1,5 % de la lettre (le Q) plonge dans la plinthe
+descente_max_ratio = 0.015            # ce qui descend plus bas que 1,5 % de la lettre (petite queue du Q) plonge dans la plinthe
 
 [plinthe_et_tenon]                    # sous la lettre : une barre d'appui, puis le tenon qui entre dans le socle
 plinthe_hauteur = 3.0                 # 0 = pas de plinthe (déconseillé pour A, J, P, V...)

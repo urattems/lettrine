@@ -92,6 +92,9 @@ class Config:
     graisse_lettre: int = 0             # police variable uniquement (ex. 900), 0 = sans objet
     hauteur_lettre: float = 65.0        # hauteur d'une capitale, en mm
     largeur_lettre_max: float = 0.0     # au-delà (ex. « J-C »), la lettre est réduite ; 0 = largeur du socle ; < 0 = pas de limite
+    lettre_tient_sur_socle: bool = True # True = une initiale plus large que largeur_lettre_max est réduite ; False = pleine taille
+    lettre_queue_entiere: bool = True   # une queue ou une boucle sous la ligne (G, J, Y manuscrits) : la lettre est remontée
+                                        # pour qu'elle se voie en entier ; False = elle est coupée par le socle
     epaisseur_lettre: float = 5.0
     ratio_poche: float = 0.30           # profondeur de la poche = 30 % de l'épaisseur
     recouvrement_initiales: float = 2.0 # de combien le tiret de « J-C » mord sur chaque lettre
@@ -246,7 +249,7 @@ class Config:
     @property
     def largeur_lettre_limite(self) -> float:
         """Largeur maxi des initiales : 0 dans la config = largeur du socle ; négatif = aucune limite."""
-        if self.largeur_lettre_max < 0:
+        if self.largeur_lettre_max < 0 or not self.lettre_tient_sur_socle:
             return 0.0
         return self.largeur_lettre_max or self.socle_largeur
 
@@ -834,6 +837,15 @@ class Piece:
     alertes: list
 
 
+def remonter_queue(forme, car: str, H: float):
+    """La lettre posée sur sa boucle (J, G, Y manuscrits) et non sur sa ligne de base : rien n'est coupé par le socle.
+    Un simple arrondi sous la ligne n'est pas une queue ; celle d'un Q d'imprimerie, courte, plonge comme avant."""
+    descente = -forme.bounds[1]
+    if descente <= (0.20 if car.upper() == "Q" else 0.06) * H:
+        return forme
+    return affinity.translate(forme, 0, descente)
+
+
 def forme_initiales(prenom: str, cfg: Config):
     """
     La ou les grosses lettres, ligne de base en y = 0.
@@ -851,6 +863,8 @@ def forme_initiales(prenom: str, cfg: Config):
             forme = forme_texte(pol, car, H / pol.h_capitale, cfg.pas_courbe)
             if len(composantes(forme)) > 1:                 # capitale accentuée : l'accent rejoint la lettre
                 forme, _ = raccorder_ilots(forme, cfg.recouvrement_initiales, "deplacer")
+            if cfg.lettre_queue_entiere:
+                forme = remonter_queue(forme, car, H)
             if g is None:
                 g = forme
                 continue
@@ -1115,6 +1129,15 @@ def construire(prenom: str, cfg: Config) -> Piece:
         aire, dy = nom.intersection(lettre).area, dy + monte
     if corps.geom_type != "Polygon":
         corps, _ = raccorder_ilots(corps, cfg.recouvrement_initiales, "pont", 3.0)
+        # le pont ne doit pas passer sous la lettre, à côté du tenon : il entrerait dans le socle
+        rase = propre(unary_union([corps.intersection(box(-1e4, 0, 1e4, 1e4)), _tenon(0.0, cfg)]))
+        if rase.geom_type != "Polygon":                     # le pont rasé ne relie plus : une barre posée sur le socle
+            x0, x1 = corps.bounds[0], corps.bounds[2]
+            pieds = rase.intersection(box(-1e4, 0, 1e4, 1.0))
+            if not pieds.is_empty:
+                x0, x1 = pieds.bounds[0], pieds.bounds[2]
+            rase = propre(unary_union([rase, box(x0, 0, x1, max(hp, 2.0))]))
+        corps = rase
         alertes.append("lettre en plusieurs morceaux : raccordée par un pont, à vérifier sur l'aperçu")
 
     # --- poche : prénom + jeu constant, limité à la lettre --------------------
